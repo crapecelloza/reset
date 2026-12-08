@@ -1,0 +1,186 @@
+
+/*
+ * RESET 3.0 — Obsidian Glass
+ * Developed by Obsidian Software Works
+ * © 2026 Obsidian Software Works
+ */
+
+:root {
+  color-scheme: dark;
+
+  --osw-bg: #08070c;
+  --osw-surface: #14111e;
+  --osw-accent: #a855f7;
+  --osw-accent-light: #c084fc;
+  --osw-text: #f5f3ff;
+  --osw-muted: #a19aad;
+  --osw-border: rgba(192,132,252,.16);
+
+  --osw-glass: linear-gradient(
+    145deg,
+    rgba(36,27,51,.88),
+    rgba(15,13,22,.95)
+  );
+
+  --osw-gradient: linear-gradient(
+    135deg,#7c3aed,#a855f7
+  );
+
+  --osw-shadow:
+    0 8px 32px rgba(0,0,0,.35);
+
+  --osw-glow:
+    0 0 24px rgba(168,85,247,.18);
+
+  --osw-radius: 22px;
+}
+
+body.obsidian {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgba(109,40,217,.15),
+      transparent 45%
+    ),
+    var(--osw-bg);
+  color: var(--osw-text);
+  font-family: -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.obsidian .osw-glass {
+  background: var(--osw-glass);
+  border: 1px solid var(--osw-border);
+  border-radius: var(--osw-radius);
+  box-shadow: var(--osw-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.obsidian .osw-card {
+  background: var(--osw-glass);
+  border: 1px solid var(--osw-border);
+  border-radius: var(--osw-radius);
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--osw-shadow);
+}
+
+.obsidian .osw-primary {
+  background: var(--osw-gradient);
+  color: #fff;
+  border: 0;
+  border-radius: 16px;
+  padding: 14px 20px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--osw-glow);
+  transition: transform .18s ease;
+}
+
+.obsidian .osw-primary:active {
+  transform: scale(.97);
+}
+
+.obsidian .osw-secondary {
+  background: rgba(255,255,255,.045);
+  border: 1px solid var(--osw-border);
+  border-radius: 16px;
+  color: var(--osw-text);
+  padding: 12px 18px;
+  min-height: 44px;
+}
+
+.obsidian .osw-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255,255,255,.045);
+  border: 1px solid var(--osw-border);
+  border-radius: 16px;
+  color: var(--osw-text);
+  padding: 15px;
+  font-size: 16px;
+  outline: none;
+}
+
+.obsidian .osw-input:focus {
+  border-color: var(--osw-accent);
+  box-shadow: var(--osw-glow);
+}
+
+.obsidian .osw-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(15,12,23,.88);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border-top: 1px solid var(--osw-border);
+  padding: 10px 12px;
+  padding-bottom: calc(
+    10px + env(safe-area-inset-bottom)
+  );
+}
+
+.obsidian .osw-active {
+  color: var(--osw-accent-light);
+  text-shadow: 0 0 12px #a855f766;
+}
+
+.obsidian .osw-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(168,85,247,.12);
+}
+
+.obsidian .osw-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--osw-gradient);
+  transition: width .4s ease;
+}
+
+.obsidian .osw-muted {
+  color: var(--osw-muted);
+}
+
+.obsidian .osw-brand {
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.8;
+  color: #938b9f;
+  padding: 24px 12px;
+}
+
+.obsidian .osw-appear {
+  animation: oswAppear .35s ease both;
+}
+
+@keyframes oswAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obsidian *,
+  .obsidian *::before,
+  .obsidian *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
