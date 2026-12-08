@@ -5,7 +5,7 @@
  */
 
 
-const CACHE = 'reset-v3.3.4';
+const CACHE = 'reset-v3.3.5';
 
 const ASSETS = [
   './',
@@ -21,7 +21,8 @@ const ASSETS = [
 './admin.js',
 './admin-users.js',
 './admin-log.js',
-'./announcements.js'
+'./announcements.js',
+'./features.js'
 ];
 
 self.addEventListener('install', event => {
