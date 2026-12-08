@@ -689,5 +689,12 @@ finally{input.value=''}
 render();
 setInterval(tick,1000);
 </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .catch(err => console.error(err));
+}
+</script>
 </body>
 </html>
