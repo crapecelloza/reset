@@ -164,7 +164,7 @@ entry.innerHTML = `
 const settings =
   document.getElementById('settings');
 
-settings.append(entry);
+  settings.querySelector('h1').after(entry);
 
 // Административный экран
 
@@ -490,7 +490,8 @@ el('openAdmin').onclick = async () => {
 
   if (await checkOwner(data.session)) {
     go('adminPanel');
-    loadStats();
+window.scrollTo(0, 0);
+loadStats();
   }
 };
 
