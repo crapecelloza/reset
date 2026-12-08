@@ -14,7 +14,8 @@ if (!client) return;
 
 const LOCAL = 'reset_v1';
 
-let owner = null;
+
+let owner = localStorage.getItem('reset_active_owner') || null;
 let revision = null;
 let baseline = null;
 let ready = false;
@@ -486,7 +487,18 @@ function switchAccount(session) {
       );
     }
 
-    owner = next;
+    
+owner = next;
+
+if (owner) {
+  localStorage.setItem(
+    'reset_active_owner', owner
+  );
+} else {
+  localStorage.removeItem(
+    'reset_active_owner'
+  );
+}
     revision = null;
     baseline = null;
 
