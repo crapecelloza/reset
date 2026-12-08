@@ -525,6 +525,49 @@ function switchAccount(session) {
   }
 }
 
+
+const importGuest = document.createElement('button');
+
+importGuest.className = 'full';
+importGuest.textContent = 'Перенести гостевой прогресс';
+importGuest.style.marginTop = '10px';
+
+panel.append(importGuest);
+
+importGuest.onclick = () => {
+  if (!owner || busy || ready) {
+    toast('Сначала отключи синхронизацию.');
+    return;
+  }
+
+  try {
+    const guest = JSON.parse(
+      localStorage.getItem('reset_guest') || 'null'
+    );
+
+    if (!valid(guest) || !guest.habits.length) {
+      toast('Гостевой прогресс не найден.');
+      return;
+    }
+
+    if (state.habits.length || state.notes.length) {
+      toast('Аккаунт уже содержит данные.');
+      return;
+    }
+
+    if (!confirm(
+      'Скопировать гостевые привычки и дневник в аккаунт?'
+    )) return;
+
+    apply(guest);
+    save();
+
+    toast('Гостевой прогресс скопирован.');
+
+  } catch (error) {
+    toast('Не удалось перенести данные.');
+  }
+};
 $('syncEnable').onclick = enable;
 $('syncNow').onclick = sync;
 $('syncResolve').onclick = resolve;
