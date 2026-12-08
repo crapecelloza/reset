@@ -1,5 +1,5 @@
 
-const CACHE = 'reset-v1';
+const CACHE = 'reset-v2';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -7,7 +7,8 @@ self.addEventListener('install', event => {
       cache.addAll([
         './',
         './index.html',
-        './icon.png'
+        './icon.png',
+        './body.js'
       ])
     ).then(() => self.skipWaiting())
   );
@@ -30,12 +31,21 @@ self.addEventListener('fetch', event => {
   if (!event.request.url.startsWith(self.registration.scope)) return;
 
   event.respondWith(
-    fetch(event.request).catch(async () => {
+    fetch(event.request).then(async response => {
+      if (response.ok) {
+        const cache = await caches.open(CACHE);
+        await cache.put(event.request, response.clone());
+      }
+      return response;
+    }).catch(async () => {
       const cached = await caches.match(event.request);
       if (cached) return cached;
+
       if (event.request.mode === 'navigate') {
-        return caches.match('./index.html');
+        return await caches.match('./index.html')
+          || Response.error();
       }
+
       return Response.error();
     })
   );
