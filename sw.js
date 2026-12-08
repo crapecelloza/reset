@@ -5,14 +5,12 @@
  */
 
 
-const CACHE = 'reset-v3.3.3';
+const CACHE = 'reset-v3.3.4';
 
 const ASSETS = [
   './',
   './index.html',
   './icon.png',
-  './body.js',
-  './anatomy.png',
   './theme.css',
   './habits.js',
   
