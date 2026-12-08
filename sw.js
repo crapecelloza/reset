@@ -4,7 +4,8 @@
  * Obsidian Software Works
  */
 
-const CACHE = 'reset-v3.0';
+
+const CACHE = 'reset-v3.1';
 
 const ASSETS = [
   './',
@@ -14,7 +15,9 @@ const ASSETS = [
   './anatomy.png',
   './theme.css',
   './habits.js',
-  './upgrade.js'
+  
+'./upgrade.js',
+'./polish.js'
 ];
 
 self.addEventListener('install', event => {
