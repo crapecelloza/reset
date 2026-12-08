@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090c0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RESET — Верни контроль</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#090c0a;--card:#151b17;--green:#b7f34b;--muted:#9ba79e;--line:#29352c}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header{max-width:680px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 20px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:34px;font-weight:950;letter-spacing:-2px;color:var(--green)}
+.sub{font-size:10px;letter-spacing:2px;color:var(--muted)}
+main{max-width:680px;margin:auto;padding:0 16px 110px}
+h1{font-size:32px;letter-spacing:-1.5px}
+h2{font-size:22px;letter-spacing:-.6px}
+h3{margin:8px 0}
+p{line-height:1.55}
+button,input,textarea,select{font:inherit}
+button{border:0;cursor:pointer;color:inherit;background:#253129;padding:13px;border-radius:13px;font-weight:650}
+button:active{opacity:.7}
+.primary{background:var(--green);color:#10170a}
+.full{width:100%}
+.danger{color:#ff8585;background:#2c1a1a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0}
+.muted{color:var(--muted);font-size:13px}
+.green{color:var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .card{margin:0}
+.big{font-size:29px;font-weight:850;letter-spacing:-1px;margin-top:8px}
+.page{display:none}
+.page.active{display:block}
+label{display:block;color:var(--muted);font-size:13px;margin:15px 0 7px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#0d120e;color:white;border-radius:12px;padding:13px;font-size:16px}
+textarea{min-height:100px}
+.ring{width:230px;height:230px;margin:25px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0%,#29352c 0)}
+.ringinside{width:214px;height:214px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.days{font-size:68px;font-weight:950;letter-spacing:-4px;line-height:1.1}
+.clock{font-size:19px;font-variant-numeric:tabular-nums;margin-top:12px}
+.quote{font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.6px}
+.progress{height:7px;background:#303b32;border-radius:20px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:var(--green);border-radius:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111713;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 0 calc(10px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--muted);font-size:10px;padding:6px}
+nav button.active{color:var(--green)}
+nav span{display:block;font-size:23px;margin-bottom:5px}
+.badge{font-size:11px;color:var(--green);letter-spacing:1px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:15px}
+.day{aspect-ratio:1;display:grid;place-items:center;background:#202923;border-radius:9px;font-size:12px}
+.day.good{background:#355522;color:#c5ff87}
+.day.slip{background:#512727;color:#ffaaaa}
+.day.blank{background:transparent}
+.day.today{outline:1px solid var(--green)}
+a{color:var(--green)}
+.entry{overflow-wrap:anywhere;white-space:pre-wrap}
+.notice{border-left:3px solid #e6b96b;padding-left:12px;color:#e6c997;font-size:13px;line-height:1.5}
+#toast{position:fixed;bottom:100px;left:20px;right:20px;max-width:600px;margin:auto;background:var(--green);color:#111;padding:14px;border-radius:13px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header>
+<div><div class="logo">RESET.</div>
+<div class="sub">TAKE BACK CONTROL</div></div>
+<button onclick="go('settings')">⚙</button>
+</header>
+
+<main>
+<section id="home" class="page active">
+<div id="empty" class="card">
+<div class="badge">НОВОЕ НАЧАЛО</div>
+<h1>Твоя жизнь.<br>Твой выбор.</h1>
+<p class="muted">Создай первую цель и начни отслеживать свой прогресс.</p>
+<button class="primary full" onclick="go('add')">Начать</button>
+</div>
+
+<div id="dashboard" hidden>
+<select id="habitSelect" onchange="selectHabit()"></select>
+<div class="ring" id="ring">
+<div class="ringinside">
+<div class="sub">ВОЗДЕРЖАНИЕ</div>
+<div class="days" id="days">0</div>
+<div class="green">ПОЛНЫХ ДНЕЙ</div>
+<div class="clock" id="clock">00:00:00</div>
+</div></div>
+<div class="grid">
+<div class="card"><div class="muted">Экономия, оценка</div><div class="big green" id="money">0 ₽</div></div>
+<div class="card"><div class="muted">Личный рекорд</div><div class="big" id="record">0 д.</div></div>
+</div>
+<div class="card">
+<div class="row"><b>Следующая цель</b><span id="goal"></span></div>
+<div class="progress"><div class="fill" id="goalBar"></div></div>
+<div class="muted" id="goalText"></div>
+</div>
+<div class="card">
+<div class="badge">ТВОЯ МОТИВАЦИЯ</div>
+<p class="quote" id="reason"></p>
+</div>
+<button class="primary full" onclick="go('sos')">SOS — справиться с тягой</button>
+<button class="full danger" style="margin-top:10px" onclick="relapse()">Отметить срыв</button>
+</div>
+<div class="card">
+<div class="badge">МЫСЛЬ ДНЯ</div>
+<p class="quote" id="quote"></p>
+<button onclick="nextQuote()">Другая фраза ↗</button>
+</div>
+</section>
+
+<section id="add" class="page">
+<h1>Новая цель</h1>
+<div class="card">
+<label>Привычка</label>
+<select id="kind" onchange="habitWarning()">
+<option value="smoke">Сигареты</option>
+<option value="vape">Вейп</option>
+<option value="nicotine">Никотиновые пакетики</option>
+<option value="alcohol">Алкоголь</option>
+<option value="gambling">Азартные игры</option>
+<option value="porn">Порнография</option>
+<option value="energy">Энергетики</option>
+<option value="social">Социальные сети</option>
+<option value="custom">Другая привычка</option>
+</select>
+<p class="notice" id="warning" hidden>При алкогольной зависимости резкая отмена может быть опасной. Обсуди безопасный план с врачом до прекращения употребления.</p>
+<label>Название цели (необязательно)</label>
+<input id="customName" maxlength="60" placeholder="Моя цель">
+<label>Начало воздержания</label>
+<input type="datetime-local" id="start">
+<label>Прежние расходы в день, ₽</label>
+<input type="number" id="cost" min="0" value="0">
+<label>Почему ты хочешь отказаться?</label>
+<textarea id="why" maxlength="1000" placeholder="Мои личные причины"></textarea>
+<button class="primary full" style="margin-top:15px" onclick="addHabit()">Создать цель</button>
+</div>
+</section>
+
+<section id="body" class="page">
+<h1>Восстановление</h1>
+<p class="muted">Информация зависит от выбранной привычки. Это не медицинские измерения и не индивидуальный прогноз.</p>
+<div id="recovery"></div>
+</section>
+
+<section id="stats" class="page">
+<h1>Твой прогресс</h1>
+<div id="statsContent"></div>
+<h2>Календарь</h2>
+<div class="card">
+<div class="row">
+<button onclick="moveMonth(-1)">‹</button>
+<b id="month"></b>
+<button onclick="moveMonth(1)">›</button>
+</div>
+<div class="calendar" id="calendar"></div>
+<p class="muted">Зелёный — полный день текущего периода. Красный — день отмеченного срыва. Серый — нет подтверждённых данных.</p>
+</div>
+<h2>Достижения</h2>
+<div id="achievements"></div>
+<h2>История срывов</h2>
+<div id="history"></div>
+</section>
+
+<section id="diary" class="page">
+<h1>Личный дневник</h1>
+<div class="card">
+<label>Самочувствие</label>
+<select id="mood">
+<option>Отличное</option>
+<option>Хорошее</option>
+<option>Нормальное</option>
+<option>Тревожное</option>
+<option>Тяжёлое</option>
+</select>
+<label>Сила тяги: 0–10</label>
+<input type="range" min="0" max="10" value="0" id="urge" oninput="$('urgeValue').textContent=this.value">
+<div class="big green" id="urgeValue">0</div>
+<label>Что вызвало тягу?</label>
+<select id="trigger">
+<option>Нет тяги</option>
+<option>Стресс</option>
+<option>Скука</option>
+<option>Компания</option>
+<option>Одиночество</option>
+<option>Усталость</option>
+<option>Другое</option>
+</select>
+<label>Мысли и события дня</label>
+<textarea id="note" maxlength="3000" placeholder="Что произошло сегодня?"></textarea>
+<button class="primary full" onclick="addNote()">Сохранить запись</button>
+</div>
+<div id="diaryList"></div>
+</section>
+
+<section id="sos" class="page">
+<div class="badge">SOS / ПОДДЕРЖКА</div>
+<h1>Переживи этот момент.</h1>
+<div class="card">
+<p class="quote">Желание не обязывает тебя действовать.</p>
+<p>Отойди от провоцирующей ситуации. Если можешь, свяжись с человеком, которому доверяешь.</p>
+<p class="muted">Попробуй отложить решение на несколько минут.</p>
+<div class="big green" style="font-size:52px;text-align:center" id="sosClock">05:00</div>
+<button class="primary full" onclick="startSOS()">Начать 5 минут</button>
+<button class="full" style="margin-top:8px" onclick="stopSOS()">Остановить</button>
+</div>
+<div class="card">
+<h3>Спокойное дыхание</h3>
+<p>Дыши мягко и без усилия. Попробуй сделать выдох немного длиннее вдоха. Если становится некомфортно, прекрати упражнение.</p>
+</div>
+<div class="card">
+<h3>Смени обстановку</h3>
+<p>Пройдись, займись простым делом или поговори с близким человеком.</p>
+</div>
+<p class="notice">SOS-режим не предназначен для лечения абстиненции. При судорогах, галлюцинациях, сильной спутанности сознания или других опасных симптомах нужна экстренная медицинская помощь.</p>
+<button class="full" onclick="go('home')">Вернуться на главную</button>
+</section>
+
+<section id="settings" class="page">
+<h1>Настройки</h1>
+<div class="card">
+<div class="logo">RESET.</div>
+<p class="muted">VERSION 1.0 / PERSONAL RECOVERY</p>
+<p>Без регистрации, рекламы и подписок.</p>
+</div>
+<button class="primary full" onclick="go('add')">+ Добавить привычку</button>
+<h2>Мои цели</h2>
+<div id="habitList"></div>
+<h2>Резервная копия</h2>
+<button class="full" onclick="backup()">Экспорт данных</button>
+<label>Восстановить из JSON</label>
+<input type="file" accept=".json,application/json" onchange="restore(this)">
+<p class="muted">Данные хранятся в браузере. Очистка данных сайта может удалить историю. Резервная копия содержит личную информацию — храни её безопасно.</p>
+<h2>Источники</h2>
+<div class="card">
+<p><a href="https://www.cdc.gov/tobacco/about/benefits-of-quitting.html" target="_blank" rel="noopener">CDC — польза отказа от курения</a></p>
+<p><a href="https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation" target="_blank" rel="noopener">ВОЗ — восстановление после курения</a></p>
+<p><a href="https://www.nhs.uk/conditions/alcohol-use-disorder/" target="_blank" rel="noopener">NHS — алкогольная зависимость</a></p>
+<p class="muted">RESET не заменяет консультацию врача.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<button data-page="home" class="active" onclick="go('home')"><span>⌂</span>Главная</button>
+<button data-page="body" onclick="go('body')"><span>♡</span>Организм</button>
+<button data-page="stats" onclick="go('stats')"><span>▥</span>Прогресс</button>
+<button data-page="diary" onclick="go('diary')"><span>▤</span>Дневник</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DAY=86400000;
+const names={
+smoke:'Сигареты',vape:'Вейп',
+nicotine:'Никотиновые пакетики',
+alcohol:'Алкоголь',gambling:'Азартные игры',
+porn:'Порнография',energy:'Энергетики',
+social:'Социальные сети',custom:'Моя привычка'
+};
+
+const quotes=[
+'Не нужно побеждать всю жизнь за один день.',
+'Тяга — это чувство, а не приказ.',
+'Маленькие шаги тоже меняют жизнь.',
+'Трудный день не отменяет твоих усилий.',
+'Вспомни, почему ты начал.',
+'Прогресс важнее идеальности.',
+'Сегодня у тебя есть новый выбор.',
+'Тебе не нужно доказывать свою силу страданием.',
+'Просить помощи — нормальная часть пути.',
+'Не оценивай себя по одному моменту.',
+'Отдых тоже помогает двигаться вперёд.',
+'Создавай жизнь, к которой хочется возвращаться.',
+'Не спеши. Двигайся в своём темпе.',
+'Ты можешь изменить следующий поступок.',
+'Одна ошибка не определяет твоё будущее.',
+'Береги себя, даже когда трудно.',
+'Сосредоточься на том, что можешь сделать сейчас.',
+'Новые привычки требуют времени.',
+'Замечай даже небольшие улучшения.',
+'Каждый новый выбор имеет значение.',
+'Поддержка важнее одиночной борьбы.',
+'Не сравнивай свой путь с чужим.',
+'Пауза даёт возможность выбрать.',
+'Твои причины важнее мгновенного желания.',
+'Сделай следующий шаг, а не все сразу.',
+'Сложности — повод пересмотреть план, а не отказаться от цели.',
+'Ты больше, чем твои привычки.',
+'Начинать заново — тоже движение вперёд.',
+'Позволь себе восстановиться.',
+'Сегодня достаточно сделать то, что в твоих силах.'
+];
+
+const goals=[1,3,7,14,21,30,60,90,180,365,730,1095];
+let state={habits:[],notes:[],selected:null};
+try{
+const saved=JSON.parse(localStorage.getItem('reset_v1'));
+if(saved&&Array.isArray(saved.habits)&&Array.isArray(saved.notes))state=saved;
+}catch(e){}
+let quoteIndex=Math.floor(Date.now()/DAY)%quotes.length;
+let monthOffset=0;
+let sosEnd=0;
+let toastTimer;
+
+function save(){
+try{
+localStorage.setItem('reset_v1',JSON.stringify(state));
+return true;
+}catch(e){
+toast('Не удалось сохранить данные. Сделай резервную копию.');
+return false;
+}
+}
+
+function toast(t){
+$('toast').textContent=t;
+$('toast').style.display='block';
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$('toast').style.display='none',3500);
+}
+
+function uid(){
+return Date.now().toString(36)+Math.random().toString(36).slice(2);
+}
+
+function current(){
+return state.habits.find(h=>h.id===state.selected)||state.habits[0];
+}
+
+function elapsed(h){
+return Math.max(0,Date.now()-h.start);
+}
+
+function formatDate(t){
+return new Date(t).toLocaleString('ru-RU');
+}
+
+function rub(n){
+return Math.round(n).toLocaleString('ru-RU')+' ₽';
+}
+
+function pad(n){return String(n).padStart(2,'0')}
+
+function node(tag,text,cls){
+const el=document.createElement(tag);
+if(text!==undefined)el.textContent=text;
+if(cls)el.className=cls;
+return el;
+}
+
+function btn(text,fn,cls){
+const b=node('button',text,cls);
+b.onclick=fn;
+return b;
+}
+
+function card(parent,title,description){
+const c=node('div',undefined,'card');
+c.append(node('h3',title),node('p',description,'muted'));
+parent.append(c);
+return c;
+}
+
+function go(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+if(id==='add'){
+const d=new Date();
+d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+$('start').value=d.toISOString().slice(0,16);
+habitWarning();
+}
+render();
+window.scrollTo(0,0);
+}
+
+function habitWarning(){
+$('warning').hidden=$('kind').value!=='alcohol';
+}
+
+function addHabit(){
+const type=$('kind').value;
+const start=new Date($('start').value).getTime();
+const cost=Number($('cost').value);
+if(!Number.isFinite(start)||start>Date.now()){
+toast('Укажи корректную дату начала');
+return;
+}
+if(!Number.isFinite(cost)||cost<0||cost>10000000){
+toast('Проверь сумму расходов');
+return;
+}
+if(type==='alcohol'&&!confirm('При зависимости резкий отказ может быть опасен. RESET не заменяет медицинскую помощь. Продолжить создание трекера?'))return;
+const h={
+id:uid(),type,
+name:$('customName').value.trim()||names[type],
+start,cost,
+why:$('why').value.trim(),
+slips:[]
+};
+state.habits.push(h);
+state.selected=h.id;
+save();
+$('customName').value='';
+$('why').value='';
+go('home');
+}
+
+function selectHabit(){
+state.selected=$('habitSelect').value;
+save();
+render();
+}
+
+function nextQuote(){
+quoteIndex=(quoteIndex+1)%quotes.length;
+$('quote').textContent=quotes[quoteIndex];
+}
+
+function best(h){
+return Math.max(elapsed(h),...h.slips.map(s=>s.duration));
+}
+
+function tick(){
+const h=current();
+if(h){
+const ms=elapsed(h);
+const seconds=Math.floor(ms/1000);
+const days=Math.floor(ms/DAY);
+$('days').textContent=days;
+$('clock').textContent=pad(Math.floor(seconds/3600)%24)+':'+pad(Math.floor(seconds/60)%60)+':'+pad(seconds%60);
+$('money').textContent=rub(ms/DAY*h.cost);
+$('record').textContent=Math.floor(best(h)/DAY)+' д.';
+const goal=goals.find(g=>g>ms/DAY)||Math.floor(ms/DAY)+365;
+const percent=Math.min(100,ms/DAY/goal*100);
+$('goal').textContent=goal+' д.';
+$('goalBar').style.width=percent+'%';
+$('ring').style.background='conic-gradient(var(--green) '+percent+'%,#29352c '+percent+'%)';
+$('goalText').textContent='До цели: '+Math.ceil(goal-ms/DAY)+' д.';
+}
+if(sosEnd){
+const s=Math.max(0,Math.ceil((sosEnd-Date.now())/1000));
+$('sosClock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+if(!s){
+sosEnd=0;
+$('sosClock').textContent='Готово';
+toast('Оцени своё состояние. При необходимости обратись за поддержкой.');
+}
+}
+}
+
+function render(){
+const h=current();
+$('empty').hidden=!!h;
+$('dashboard').hidden=!h;
+$('habitSelect').replaceChildren();
+state.habits.forEach(x=>{
+const o=node('option',x.name);
+o.value=x.id;
+$('habitSelect').append(o);
+});
+if(h){
+$('habitSelect').value=h.id;
+$('reason').textContent=h.why||'Каждый день — возможность сделать новый выбор.';
+}
+$('quote').textContent=quotes[quoteIndex];
+renderRecovery();
+renderStats();
+renderDiary();
+renderSettings();
+tick();
+}
+
+function relapse(){
+const h=current();
+if(!h)return;
+if(!confirm('Начать новый период воздержания? Вся предыдущая история и рекорд сохранятся.'))return;
+const reason=prompt('Что стало причиной? Можно оставить пустым.','');
+if(reason===null)return;
+h.slips.push({
+date:Date.now(),
+duration:elapsed(h),
+reason:reason.slice(0,1000)
+});
+h.start=Date.now();
+save();
+render();
+toast('История сохранена. Начался новый период.');
+}
+
+const smoking=[
+[20/1440,'20 минут','Пульс и давление начинают снижаться.'],
+[1,'24 часа','Никотин в крови обычно исчезает, если нет других источников никотина.'],
+[4,'Несколько дней','Содержание угарного газа в крови приближается к уровню некурящего человека.'],
+[14,'2–12 недель','Кровообращение и работа лёгких могут улучшаться.'],
+[30,'1–12 месяцев','Кашель и одышка постепенно могут уменьшаться.'],
+[365,'1–2 года','Риск сердечного приступа существенно снижается по сравнению с продолжением курения.'],
+[3650,'10–15 лет','Дополнительный риск рака лёгких уменьшается примерно наполовину по сравнению с продолжением курения.']
+];
+
+function renderRecovery(){
+const box=$('recovery');
+box.replaceChildren();
+const h=current();
+if(!h){
+card(box,'Добавь цель','Здесь появится информация для выбранной привычки.');
+return;
+}
+if(h.type==='smoke'){
+const days=elapsed(h)/DAY;
+smoking.forEach(([threshold,time,desc])=>{
+const c=card(box,time,desc);
+c.prepend(node('div',days>=threshold?'ОРИЕНТИР ДОСТИГНУТ':'ПРЕДСТОЯЩИЙ ЭТАП','badge'));
+});
+card(box,'Важно','Достижение временного ориентира не подтверждает фактическое восстановление. Источники: CDC и ВОЗ.');
+}else if(h.type==='alcohol'){
+card(box,'Безопасность прежде всего','При физической зависимости резкое прекращение употребления может вызвать опасную абстиненцию. Нужен медицинский план.');
+card(box,'Первые часы и дни','Симптомы отмены могут включать тревогу, бессонницу, потливость, тошноту и дрожь. Они требуют медицинской оценки.');
+card(box,'Экстренные симптомы','Судороги, галлюцинации, выраженная дрожь или спутанность сознания требуют экстренной помощи.');
+card(box,'Долгосрочное восстановление','Темп изменений зависит от состояния здоровья и характера употребления. Универсального таймера восстановления печени нет. Источник: NHS.');
+}else if(h.type==='vape'||h.type==='nicotine'){
+card(box,'Отказ от никотина','Если привычка связана с никотином, при отказе возможны тяга, раздражительность и временные изменения сна.');
+card(box,'Индивидуальный путь','Шкалу восстановления после сигарет нельзя автоматически применять к вейпам и никотиновым пакетикам.');
+card(box,'Поддержка','Если симптомы мешают повседневной жизни, обсуди способы отказа с врачом.');
+}else if(h.type==='energy'){
+card(box,'Кофеин','При уменьшении потребления кофеина возможны временные головные боли, сонливость и усталость.');
+card(box,'Наблюдай за собой','Отмечай качество сна, самочувствие и количество кофеина из других напитков. Фиксированных сроков очищения нет.');
+}else{
+card(box,'Поведенческий прогресс','Для этой привычки нет универсального медицинского графика очищения организма.');
+card(box,'Новые реакции','Отслеживай ситуации, вызывающие желание вернуться к привычке, и способы реагирования на них.');
+card(box,'Личные изменения','Записывай изменения настроения, сна, свободного времени и финансов. Оценивай фактические наблюдения, а не обещанные сроки.');
+}
+}
+
+function renderStats(){
+const h=current();
+const box=$('statsContent');
+box.replaceChildren();
+$('achievements').replaceChildren();
+$('history').replaceChildren();
+if(h){
+card(box,'Текущий период',Math.floor(elapsed(h)/DAY)+' полных дней');
+card(box,'Лучший период',Math.floor(best(h)/DAY)+' полных дней');
+card(box,'Отмеченные срывы',String(h.slips.length));
+const total=elapsed(h)+h.slips.reduce((a,s)=>a+s.duration,0);
+card(box,'Суммарное время периодов',Math.floor(total/DAY)+' полных дней');
+goals.forEach(g=>{
+const unlocked=best(h)>=g*DAY;
+card($('achievements'),(unlocked?'✓ ':'○ ')+g+' д.',unlocked?'Достижение получено':'Будущая цель');
+});
+h.slips.slice().reverse().forEach(s=>{
+card($('history'),formatDate(s.date),'Предыдущий период: '+Math.floor(s.duration/DAY)+' д. '+(s.reason||'Причина не указана'));
+});
+if(!h.slips.length)card($('history'),'Пока пусто','Отмеченных срывов нет.');
+}else{
+card(box,'Нет активной цели','Добавь привычку в настройках.');
+}
+renderCalendar();
+}
+
+function moveMonth(n){
+monthOffset+=n;
+renderCalendar();
+}
+
+function renderCalendar(){
+const h=current();
+const now=new Date();
+const first=new Date(now.getFullYear(),now.getMonth()+monthOffset,1);
+const year=first.getFullYear(),month=first.getMonth();
+$('month').textContent=first.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+const box=$('calendar');
+box.replaceChildren();
+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(x=>box.append(node('div',x,'day blank')));
+const offset=(first.getDay()+6)%7;
+for(let i=0;i<offset;i++)box.append(node('div','','day blank'));
+const count=new Date(year,month+1,0).getDate();
+for(let d=1;d<=count;d++){
+const date=new Date(year,month,d);
+const end=new Date(year,month,d+1);
+let cls='day';
+if(h&&date.getTime()>=h.start&&end<=now)cls+=' good';
+if(h&&h.slips.some(s=>s.date>=date.getTime()&&s.date<end.getTime()))cls+=' slip';
+if(date.toDateString()===now.toDateString())cls+=' today';
+box.append(node('div',d,cls));
+}
+}
+
+function addNote(){
+const h=current();
+if(!h){toast('Сначала создай цель');return}
+state.notes.unshift({
+id:uid(),habit:h.id,date:Date.now(),
+mood:$('mood').value,
+urge:Number($('urge').value),
+trigger:$('trigger').value,
+text:$('note').value.trim()
+});
+save();
+$('note').value='';
+renderDiary();
+toast('Запись сохранена');
+}
+
+function renderDiary(){
+const box=$('diaryList');
+box.replaceChildren();
+const h=current();
+const notes=state.notes.filter(n=>h&&n.habit===h.id);
+if(!notes.length)card(box,'Нет записей','Начни отмечать своё самочувствие.');
+notes.forEach(n=>{
+const c=card(box,formatDate(n.date),n.mood+' · Тяга '+n.urge+'/10 · '+n.trigger);
+c.append(node('p',n.text,'entry'));
+c.append(btn('Удалить',()=>{
+if(!confirm('Удалить запись?'))return;
+state.notes=state.notes.filter(x=>x.id!==n.id);
+save();renderDiary();
+},'danger'));
+});
+}
+
+function renderSettings(){
+const box=$('habitList');
+box.replaceChildren();
+state.habits.forEach(h=>{
+const c=card(box,h.name,'Начало: '+formatDate(h.start));
+c.append(btn('Выбрать',()=>{
+state.selected=h.id;save();go('home');
+}));
+c.append(btn('Удалить',()=>{
+if(!confirm('Удалить цель и связанные записи?'))return;
+state.habits=state.habits.filter(x=>x.id!==h.id);
+state.notes=state.notes.filter(n=>n.habit!==h.id);
+state.selected=state.habits[0]?.id||null;
+save();render();
+},'danger'));
+});
+}
+
+function startSOS(){
+sosEnd=Date.now()+300000;
+tick();
+}
+function stopSOS(){
+sosEnd=0;
+$('sosClock').textContent='05:00';
+}
+
+function backup(){
+const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='RESET-backup.json';
+document.body.append(a);
+a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+async function restore(input){
+try{
+const f=input.files[0];
+if(!f)return;
+if(f.size>5000000)throw Error();
+const data=JSON.parse(await f.text());
+if(!Array.isArray(data.habits)||!Array.isArray(data.notes))throw Error();
+if(!data.habits.every(h=>
+h&&typeof h.id==='string'&&
+Object.hasOwn(names,h.type)&&
+typeof h.name==='string'&&
+typeof h.why==='string'&&
+Number.isFinite(h.start)&&h.start>=0&&h.start<=Date.now()&&
+Number.isFinite(h.cost)&&h.cost>=0&&
+Array.isArray(h.slips)&&h.slips.every(s=>s&&Number.isFinite(s.date)&&Number.isFinite(s.duration)&&s.duration>=0)
+))throw Error();
+if(!data.notes.every(n=>n&&typeof n.id==='string'&&typeof n.habit==='string'&&Number.isFinite(n.date)&&typeof n.text==='string'&&Number.isFinite(n.urge)))throw Error();
+if(!confirm('Заменить текущие данные резервной копией?'))return;
+state=data;
+save();render();
+toast('Данные восстановлены');
+}catch(e){toast('Некорректный файл резервной копии')}
+finally{input.value=''}
+}
+
+render();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
