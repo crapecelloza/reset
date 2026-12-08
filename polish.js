@@ -1,5 +1,5 @@
 /*
- * RESET 3.1 — Visual Polish
+ * RESET 3.3 — Visual Polish
  * Obsidian Software Works
  * © 2026 Obsidian Software Works
  */
@@ -384,7 +384,7 @@ const version = document.querySelector(
 
 if(version) {
   version.textContent =
-    'VERSION 3.1 / OBSIDIAN GLASS';
+    'VERSION 3.3 / OBSIDIAN GLASS';
 }
 
 const footer = document.querySelector(
@@ -393,7 +393,7 @@ const footer = document.querySelector(
 
 if(footer) {
   footer.innerHTML =
-    'RESET 3.1<br>' +
+    'RESET 3.3<br>' +
     'Developed by Obsidian Software Works<br>' +
     '© 2026 Obsidian Software Works';
 }
@@ -451,7 +451,7 @@ render();
 polishRing();
 
 console.log(
-  'RESET 3.1 — Visual Polish'
+  'RESET 3.3 — Visual Polish'
 );
 
 })();
