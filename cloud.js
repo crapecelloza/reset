@@ -35,6 +35,7 @@ async function init() {
     }
   );
 
+  window.RESET_CLOUD = client;
   const css = document.createElement('style');
 
   css.textContent = `
