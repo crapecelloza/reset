@@ -1,11 +1,11 @@
 
 /*
- * RESET 3.0 — Offline System
+ * RESET 3.3 — Offline System
  * Obsidian Software Works
  */
 
 
-const CACHE = 'reset-v3.3';
+const CACHE = 'reset-v3.3.1';
 
 const ASSETS = [
   './',
@@ -20,7 +20,8 @@ const ASSETS = [
 './polish.js',
 './cloud.js',
 './sync.js',
-'./admin.js'
+'./admin.js',
+'./admin-users.js'
 ];
 
 self.addEventListener('install', event => {
