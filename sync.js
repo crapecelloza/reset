@@ -9,86 +9,47 @@
 'use strict';
 
 const client = window.RESET_CLOUD;
+const account = document.getElementById('cloudAccount');
 
-if (!client) return;
-
-const LOCAL = 'reset_v1';
-
-
-let owner = localStorage.getItem('reset_active_owner') || null;
-let revision = null;
-let baseline = null;
-let ready = false;
-let busy = false;
-let timer = null;
-let generation = 0;
+if (!client || !account) return;
 
 const originalSave = save;
 
-const panel = document.createElement('div');
+let guest = JSON.parse(JSON.stringify(state));
+let owner = null;
+let meta = {};
+let generation = 0;
+let busy = false;
+let timer = null;
+let conflictFound = false;
+let blocked = false;
 
-panel.className = 'card';
-panel.id = 'resetSync';
-panel.hidden = true;
+const empty = () => ({
+  habits: [],
+  notes: [],
+  selected: null
+});
 
-panel.innerHTML = `
-  <div class="badge">CLOUD SYNC</div>
-  <h3>Облачная синхронизация</h3>
+const clone = data =>
+  JSON.parse(JSON.stringify(data));
 
-  <p class="muted" id="syncStatus">
-    Подключение...
-  </p>
+const key = id =>
+  'reset_cloud_account_' + id;
 
-  <button class="primary full"
-    id="syncEnable">
-    Подключить синхронизацию
-  </button>
+function canonical(value) {
+  if (Array.isArray(value)) {
+    return '[' + value.map(canonical).join(',') + ']';
+  }
 
-  <button class="full"
-    id="syncNow"
-    style="margin-top:8px"
-    hidden>
-    Синхронизировать
-  </button>
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort()
+      .map(k =>
+        JSON.stringify(k) + ':' +
+        canonical(value[k])
+      ).join(',') + '}';
+  }
 
-  <button class="full"
-    id="syncResolve"
-    style="margin-top:8px"
-    hidden>
-    Разрешить конфликт
-  </button>
-
-  <button class="full"
-    id="syncDisable"
-    style="margin-top:8px"
-    hidden>
-    Отключить синхронизацию
-  </button>
-
-  <p class="muted">
-    Привычки, дневник и история
-    могут содержать чувствительные
-    личные данные.
-    Синхронизация добровольная.
-  </p>
-`;
-
-document.getElementById('cloudAccount')
-  .after(panel);
-
-function status(text) {
-  $('syncStatus').textContent = text;
-}
-
-function controls(active, conflict = false) {
-  $('syncEnable').hidden = active || conflict;
-  $('syncNow').hidden = !active;
-  $('syncDisable').hidden = !active && !conflict;
-  $('syncResolve').hidden = !conflict;
-}
-
-function snapshot() {
-  return JSON.stringify(state);
+  return JSON.stringify(value);
 }
 
 function valid(data) {
@@ -99,48 +60,158 @@ function valid(data) {
       h &&
       typeof h.id === 'string' &&
       typeof h.name === 'string' &&
+      typeof h.why === 'string' &&
       typeof h.type === 'string' &&
       Number.isFinite(h.start) &&
+      h.start >= 0 &&
+      h.start <= Date.now() &&
       Number.isFinite(h.cost) &&
+      h.cost >= 0 &&
       Array.isArray(h.slips) &&
       h.slips.every(s =>
         s &&
         Number.isFinite(s.date) &&
-        Number.isFinite(s.duration)
+        Number.isFinite(s.duration) &&
+        s.duration >= 0
       )
+    ) &&
+    data.notes.every(n =>
+      n &&
+      typeof n.id === 'string' &&
+      typeof n.habit === 'string' &&
+      typeof n.text === 'string' &&
+      Number.isFinite(n.date) &&
+      Number.isFinite(n.urge)
     );
 }
 
-function localKey(id) {
-  return 'reset_account_' + id;
+const panel = document.createElement('div');
+
+panel.className = 'card';
+panel.id = 'resetSync';
+panel.hidden = true;
+
+panel.innerHTML = `
+<div class="badge">CLOUD SYNC</div>
+<h3>Облачная синхронизация</h3>
+
+<p class="muted" id="syncStatus">
+  Проверка аккаунта...
+</p>
+
+<button class="primary full" id="syncEnable">
+  Подключить синхронизацию
+</button>
+
+<button class="full" id="syncNow"
+  style="margin-top:8px">
+  Синхронизировать
+</button>
+
+<button class="full" id="syncResolve"
+  style="margin-top:8px">
+  Разрешить конфликт
+</button>
+
+<button class="full" id="syncImport"
+  style="margin-top:8px">
+  Перенести гостевой прогресс
+</button>
+
+<button class="full" id="syncDisable"
+  style="margin-top:8px">
+  Отключить синхронизацию
+</button>
+
+<p class="muted">
+  Синхронизация добровольная.
+  При подключении привычки, дневник
+  и история сохраняются на сервере.
+</p>
+`;
+
+account.after(panel);
+
+function status(text) {
+  $('syncStatus').textContent = text;
 }
 
-function preserveLocal() {
-  const key =
-    'reset_recovery_' +
-    Date.now() + '_' +
-    Math.random().toString(36).slice(2);
+function controls() {
+  $('syncEnable').hidden =
+    !!meta.enabled || conflictFound;
 
-  localStorage.setItem(key, snapshot());
+  $('syncNow').hidden =
+    !meta.enabled || conflictFound;
+
+  $('syncResolve').hidden =
+    !conflictFound;
+
+  $('syncDisable').hidden =
+    !meta.enabled && !conflictFound;
+
+  $('syncImport').hidden =
+    !!meta.enabled || conflictFound;
+
+  panel.querySelectorAll('button')
+    .forEach(b => {
+      b.disabled = busy || blocked;
+    });
 }
 
-function apply(data) {
+function persist() {
+  if (!owner || blocked) return false;
+
+  try {
+    localStorage.setItem(
+      key(owner),
+      JSON.stringify({
+        data: state,
+        meta: meta
+      })
+    );
+
+    return true;
+
+  } catch (error) {
+    status(
+      'Ошибка сохранения. Экспортируй резервную копию.'
+    );
+
+    return false;
+  }
+}
+
+function apply(data, revision) {
   if (!valid(data)) {
-    throw new Error('Invalid cloud data');
+    throw new Error('Invalid data');
   }
 
-  preserveLocal();
-
   const previous = state;
+  const previousMeta = clone(meta);
 
-  state = JSON.parse(JSON.stringify(data));
+  state = clone(data);
 
-  if (!originalSave()) {
+  meta.revision = revision;
+  meta.baseline = canonical(state);
+
+  if (!persist()) {
     state = previous;
+    meta = previousMeta;
     throw new Error('Local save failed');
   }
 
   render();
+}
+
+function markConflict() {
+  conflictFound = true;
+
+  status(
+    'Локальные и облачные данные различаются. ' +
+    'Выбери нужную версию вручную.'
+  );
+
+  controls();
 }
 
 async function read(id) {
@@ -155,122 +226,30 @@ async function read(id) {
   return data;
 }
 
-function conflict() {
-  ready = false;
-  clearTimeout(timer);
-
-  controls(false,true);
-
-  status(
-    'Обнаружены разные версии прогресса. ' +
-    'Автоматическая запись остановлена.'
-  );
-}
-
-function active(id,token) {
+function active(id, token) {
   return owner === id &&
-    generation === token;
+    generation === token &&
+    !blocked;
 }
 
 async function sync() {
-  if (!owner || !ready || busy) return;
+  if (
+    !owner ||
+    !meta.enabled ||
+    busy ||
+    blocked ||
+    conflictFound
+  ) return;
 
   if (!navigator.onLine) {
     status(
-      'Нет интернета. Изменения сохранены локально.'
+      'Офлайн. Изменения остаются на устройстве.'
     );
     return;
   }
 
   busy = true;
-
-  const id = owner;
-  const token = generation;
-
-  try {
-    const remote = await read(id);
-
-    if (!active(id,token) || !ready) return;
-
-    const local = snapshot();
-
-    if (!remote) {
-      conflict();
-      return;
-    }
-
-    const remoteRevision =
-      Number(remote.revision);
-
-    if (remoteRevision !== revision) {
-
-      if (local !== baseline) {
-        conflict();
-        return;
-      }
-
-      apply(remote.data);
-
-      revision = remoteRevision;
-      baseline = snapshot();
-
-      status('Получены данные из облака.');
-      return;
-    }
-
-    if (local === baseline) {
-      status('Все данные синхронизированы.');
-      return;
-    }
-
-    const {data,error} = await client
-      .from('reset_progress')
-      .update({
-        data:JSON.parse(local)
-      })
-      .eq('user_id',id)
-      .eq('revision',revision)
-      .select('revision')
-      .maybeSingle();
-
-    if (!active(id,token) || !ready) return;
-
-    if (error) throw error;
-
-    if (!data) {
-      conflict();
-      return;
-    }
-
-    revision = Number(data.revision);
-    baseline = local;
-
-    status(
-      'Сохранено в облаке: ' +
-      new Date().toLocaleTimeString('ru-RU')
-    );
-
-  } catch (error) {
-    if (active(id,token)) {
-      status(
-        'Ошибка синхронизации. ' +
-        'Локальные данные сохранены.'
-      );
-    }
-  } finally {
-    busy = false;
-  }
-}
-
-async function enable() {
-  if (!owner || busy) return;
-
-  if (!confirm(
-    'Разрешить хранение привычек, дневника ' +
-    'и истории в облаке RESET?'
-  )) return;
-
-  busy = true;
+  controls();
 
   const id = owner;
   const token = generation;
@@ -280,325 +259,418 @@ async function enable() {
 
     if (!active(id,token)) return;
 
-    if (remote) {
-      const local = snapshot();
+    const local = clone(state);
+    const localHash = canonical(local);
 
-      if (
-        JSON.stringify(remote.data) !== local
-      ) {
-        conflict();
+    if (!remote) {
+
+      if (meta.revision != null) {
+        markConflict();
         return;
       }
-
-      revision = Number(remote.revision);
-
-    } else {
-      const local = snapshot();
 
       const {data,error} = await client
         .from('reset_progress')
         .insert({
           user_id:id,
-          data:JSON.parse(local)
+          data:local
         })
         .select('revision')
         .single();
 
       if (!active(id,token)) return;
-
       if (error) throw error;
 
-      revision = Number(data.revision);
+      meta.revision = Number(data.revision);
+      meta.baseline = localHash;
+
+    } else {
+
+      if (!valid(remote.data)) {
+        throw new Error('Invalid remote data');
+      }
+
+      const remoteRevision =
+        Number(remote.revision);
+
+      const remoteHash =
+        canonical(remote.data);
+
+      if (localHash === remoteHash) {
+
+        meta.revision = remoteRevision;
+        meta.baseline = localHash;
+
+      } else if (meta.revision == null) {
+
+        markConflict();
+        return;
+
+      } else if (
+        remoteRevision !== meta.revision
+      ) {
+
+        if (localHash !== meta.baseline) {
+          markConflict();
+          return;
+        }
+
+        apply(remote.data,remoteRevision);
+
+      } else {
+
+        const {data,error} = await client
+          .from('reset_progress')
+          .update({data:local})
+          .eq('user_id',id)
+          .eq('revision',meta.revision)
+          .select('revision')
+          .maybeSingle();
+
+        if (!active(id,token)) return;
+        if (error) throw error;
+
+        if (!data) {
+          markConflict();
+          return;
+        }
+
+        meta.revision =
+          Number(data.revision);
+
+        meta.baseline = localHash;
+      }
     }
 
-    baseline = snapshot();
-    ready = true;
+    if (!persist()) return;
 
-    controls(true);
-    status('Синхронизация подключена.');
+    status(
+      'Синхронизировано в ' +
+      new Date().toLocaleTimeString('ru-RU')
+    );
 
   } catch (error) {
-    status(
-      'Не удалось подключить синхронизацию.'
-    );
+
+    if (active(id,token)) {
+      status(
+        'Ошибка подключения. ' +
+        'Локальные данные сохранены.'
+      );
+    }
+
   } finally {
     busy = false;
+    controls();
+
+    if (owner && meta.enabled &&
+        !conflictFound && !blocked &&
+        canonical(state) !== meta.baseline) {
+
+      clearTimeout(timer);
+      timer = setTimeout(sync,30000);
+    }
   }
 }
 
-async function resolve() {
-  if (!owner || busy) return;
+save = function () {
+
+  if (blocked) {
+    toast('Ошибка профиля. Экспортируй данные.');
+    return false;
+  }
+
+  if (!owner) {
+    const ok = originalSave();
+
+    if (ok) guest = clone(state);
+
+    return ok;
+  }
+
+  const ok = persist();
+
+  if (ok && meta.enabled) {
+    clearTimeout(timer);
+    timer = setTimeout(sync,1500);
+  }
+
+  return ok;
+};
+
+function switchAccount(session) {
+
+  const next = session?.user?.id || null;
+
+  if (next === owner && !blocked) return;
+
+  generation++;
+  clearTimeout(timer);
+
+  try {
+
+    if (owner && !persist()) {
+      throw new Error('Save failed');
+    }
+
+    if (!owner && !blocked) {
+      guest = clone(state);
+    }
+
+    let nextState = clone(guest);
+    let nextMeta = {};
+
+    if (next) {
+
+      const raw = localStorage.getItem(
+        key(next)
+      );
+
+      if (raw) {
+
+        const stored = JSON.parse(raw);
+
+        if (!valid(stored.data)) {
+          throw new Error('Invalid account data');
+        }
+
+        nextState = stored.data;
+        nextMeta = stored.meta || {};
+
+      } else {
+        nextState = empty();
+      }
+    }
+
+    owner = next;
+    state = nextState;
+    meta = nextMeta;
+
+    blocked = false;
+    conflictFound = false;
+
+    panel.hidden = !owner;
+
+    render();
+    controls();
+
+    status(
+      meta.enabled
+        ? 'Синхронизация подключена.'
+        : 'Синхронизация отключена.'
+    );
+
+    if (owner && meta.enabled) {
+      setTimeout(sync,100);
+    }
+
+  } catch (error) {
+
+    blocked = true;
+    generation++;
+
+    state = empty();
+
+    panel.hidden = false;
+
+    status(
+      'Ошибка переключения профиля. ' +
+      'Перезапусти приложение.'
+    );
+
+    render();
+    controls();
+  }
+}
+
+$('syncEnable').onclick = () => {
+
+  if (!owner || busy || blocked) return;
+
+  if (!confirm(
+    'Разрешить облачное хранение личных данных?'
+  )) return;
+
+  meta.enabled = true;
+  conflictFound = false;
+
+  if (!persist()) {
+    meta.enabled = false;
+    controls();
+    return;
+  }
+
+  controls();
+  sync();
+};
+
+$('syncNow').onclick = sync;
+
+$('syncDisable').onclick = () => {
+
+  generation++;
+  clearTimeout(timer);
+
+  meta.enabled = false;
+  conflictFound = false;
+
+  if (persist()) {
+    status(
+      'Синхронизация отключена. ' +
+      'Облачная копия сохранена.'
+    );
+  }
+
+  controls();
+};
+
+$('syncImport').onclick = () => {
+
+  if (!owner || busy || blocked ||
+      meta.enabled) return;
+
+  if (!guest.habits.length &&
+      !guest.notes.length) {
+    toast('Гостевой прогресс не найден.');
+    return;
+  }
+
+  if (state.habits.length ||
+      state.notes.length) {
+    toast('Аккаунт уже содержит данные.');
+    return;
+  }
+
+  if (!confirm(
+    'Скопировать гостевой прогресс в аккаунт?'
+  )) return;
+
+  const previous = state;
+
+  state = clone(guest);
+
+  if (!persist()) {
+    state = previous;
+    return;
+  }
+
+  render();
+
+  toast('Гостевой прогресс скопирован.');
+};
+
+$('syncResolve').onclick = async () => {
+
+  if (!owner || busy || blocked) return;
 
   busy = true;
+  controls();
 
   const id = owner;
   const token = generation;
 
   try {
+
     const remote = await read(id);
 
     if (!active(id,token)) return;
 
-    if (!remote) {
+    if (!remote || !valid(remote.data)) {
       status(
-        'Облачная версия отсутствует. ' +
-        'Отключи и подключи синхронизацию заново.'
+        'Облачная копия отсутствует ' +
+        'или повреждена.'
       );
       return;
     }
 
     const choice = prompt(
-      'Обнаружены две версии данных.\n\n' +
       'На устройстве: ' +
       state.habits.length + ' целей.\n' +
       'В облаке: ' +
       remote.data.habits.length + ' целей.\n\n' +
-      'Перед выбором экспортируй JSON.\n' +
-      'Введи 1 — загрузить облачную версию.\n' +
-      'Введи 2 — сохранить локальную версию ' +
-      'вместо облачной.\n' +
+      '1 — оставить облачную версию.\n' +
+      '2 — оставить локальную версию.\n' +
       'Отмена — ничего не менять.'
     );
 
     if (!active(id,token)) return;
 
+    if (choice !== '1' &&
+        choice !== '2') return;
+
+    if (!confirm(
+      'Подтвердить замену версии данных?'
+    )) return;
+
+    localStorage.setItem(
+      key(id) + '_backup',
+      JSON.stringify({
+        local:state,
+        remote:remote.data
+      })
+    );
+
     if (choice === '1') {
 
-      if (!confirm(
-        'Заменить текущий прогресс облачной версией?'
-      )) return;
-
-      apply(remote.data);
-
-      revision = Number(remote.revision);
-      baseline = snapshot();
-
-    } else if (choice === '2') {
-
-      if (!confirm(
-        'Заменить облачный прогресс локальной версией?'
-      )) return;
-
-      localStorage.setItem(
-        'reset_cloud_backup_' + Date.now(),
-        JSON.stringify(remote.data)
+      apply(
+        remote.data,
+        Number(remote.revision)
       );
 
-      const local = snapshot();
+    } else {
+
+      const local = clone(state);
 
       const {data,error} = await client
         .from('reset_progress')
-        .update({
-          data:JSON.parse(local)
-        })
+        .update({data:local})
         .eq('user_id',id)
         .eq('revision',remote.revision)
         .select('revision')
         .maybeSingle();
 
       if (!active(id,token)) return;
-
       if (error) throw error;
 
       if (!data) {
-        conflict();
+        markConflict();
         return;
       }
 
-      revision = Number(data.revision);
-      baseline = local;
+      meta.revision =
+        Number(data.revision);
 
-    } else {
-      return;
+      meta.baseline = canonical(local);
     }
 
-    ready = true;
-    controls(true);
+    meta.enabled = true;
+    conflictFound = false;
 
-    status('Версия данных выбрана.');
+    if (persist()) {
+      status('Версия данных выбрана.');
+    }
 
   } catch (error) {
-    status(
-      'Не удалось разрешить конфликт.'
-    );
+
+    if (active(id,token)) {
+      status(
+        'Не удалось разрешить конфликт.'
+      );
+    }
+
   } finally {
     busy = false;
+    controls();
   }
-}
-
-save = function () {
-  const ok = originalSave();
-
-  if (!ok) return false;
-
-  if (owner) {
-    try {
-      localStorage.setItem(
-        localKey(owner),
-        snapshot()
-      );
-    } catch (error) {
-      ready = false;
-      status(
-        'Ошибка локального хранения. ' +
-        'Сделай резервную копию.'
-      );
-      return false;
-    }
-  }
-
-  if (ready) {
-    clearTimeout(timer);
-    timer = setTimeout(sync,1500);
-  }
-
-  return true;
-};
-
-function switchAccount(session) {
-  const next = session?.user?.id || null;
-
-  if (next === owner) return;
-
-  ready = false;
-  generation++;
-
-  clearTimeout(timer);
-
-  try {
-    if (owner) {
-      localStorage.setItem(
-        localKey(owner),
-        snapshot()
-      );
-
-      const guest = JSON.parse(
-        localStorage.getItem('reset_guest')
-        || '{"habits":[],"notes":[],"selected":null}'
-      );
-
-      apply(guest);
-
-    } else if (next) {
-
-      localStorage.setItem(
-        'reset_guest',
-        snapshot()
-      );
-    }
-
-    
-owner = next;
-
-if (owner) {
-  localStorage.setItem(
-    'reset_active_owner', owner
-  );
-} else {
-  localStorage.removeItem(
-    'reset_active_owner'
-  );
-}
-    revision = null;
-    baseline = null;
-
-    if (owner) {
-      const stored = localStorage.getItem(
-        localKey(owner)
-      );
-
-      if (stored) {
-        apply(JSON.parse(stored));
-      } else {
-        apply({
-          habits:[],
-          notes:[],
-          selected:null
-        });
-      }
-    }
-
-    panel.hidden = !owner;
-
-    controls(false);
-
-    status(
-      'Синхронизация отключена. ' +
-      'Подключи её при необходимости.'
-    );
-
-  } catch (error) {
-    ready = false;
-    panel.hidden = false;
-    status(
-      'Ошибка переключения данных. ' +
-      'Не подключай синхронизацию.'
-    );
-  }
-}
-
-
-const importGuest = document.createElement('button');
-
-importGuest.className = 'full';
-importGuest.textContent = 'Перенести гостевой прогресс';
-importGuest.style.marginTop = '10px';
-
-panel.append(importGuest);
-
-importGuest.onclick = () => {
-  if (!owner || busy || ready) {
-    toast('Сначала отключи синхронизацию.');
-    return;
-  }
-
-  try {
-    const guest = JSON.parse(
-      localStorage.getItem('reset_guest') || 'null'
-    );
-
-    if (!valid(guest) || !guest.habits.length) {
-      toast('Гостевой прогресс не найден.');
-      return;
-    }
-
-    if (state.habits.length || state.notes.length) {
-      toast('Аккаунт уже содержит данные.');
-      return;
-    }
-
-    if (!confirm(
-      'Скопировать гостевые привычки и дневник в аккаунт?'
-    )) return;
-
-    apply(guest);
-    save();
-
-    toast('Гостевой прогресс скопирован.');
-
-  } catch (error) {
-    toast('Не удалось перенести данные.');
-  }
-};
-$('syncEnable').onclick = enable;
-$('syncNow').onclick = sync;
-$('syncResolve').onclick = resolve;
-
-$('syncDisable').onclick = () => {
-  ready = false;
-  generation++;
-
-  clearTimeout(timer);
-
-  controls(false);
-
-  status(
-    'Синхронизация отключена. ' +
-    'Облачные данные не удалены.'
-  );
 };
 
 window.addEventListener('online',sync);
+
+document.addEventListener(
+  'visibilitychange',
+  () => {
+    if (!document.hidden) sync();
+  }
+);
 
 setInterval(() => {
   if (!document.hidden) sync();
@@ -606,14 +678,10 @@ setInterval(() => {
 
 client.auth.onAuthStateChange(
   (event,session) => {
-    setTimeout(() => {
-      switchAccount(session);
-    },0);
+    switchAccount(session);
   }
 );
 
-client.auth.getSession().then(({data}) => {
-  switchAccount(data.session);
-});
+controls();
 
 })();
