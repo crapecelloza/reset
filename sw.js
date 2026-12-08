@@ -1,19 +1,31 @@
 
-const CACHE = 'reset-v2.1';
+/*
+ * RESET 3.0 — Offline System
+ * Obsidian Software Works
+ */
+
+const CACHE = 'reset-v3.0';
+
+const ASSETS = [
+  './',
+  './index.html',
+  './icon.png',
+  './body.js',
+  './anatomy.png',
+  './theme.css',
+  './habits.js',
+  './upgrade.js'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache =>
-      cache.addAll([
-        './',
-        './index.html',
-        './icon.png',
-        './body.js',
-        './anatomy.png'
-      ].map(url => new Request(url, {
-        cache: 'reload'
-      })))
-    ).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(cache => cache.addAll(
+        ASSETS.map(url =>
+          new Request(url, {cache:'reload'})
+        )
+      ))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -22,7 +34,8 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys.filter(key =>
-          key.startsWith('reset-') && key !== CACHE
+          key.startsWith('reset-') &&
+          key !== CACHE
         ).map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -31,6 +44,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+
   if (!event.request.url.startsWith(
     self.registration.scope
   )) return;
@@ -53,8 +67,12 @@ self.addEventListener('fetch', event => {
       }
 
       return response;
+
     } catch {
-      const cached = await cache.match(event.request);
+      const cached = await cache.match(
+        event.request
+      );
+
       if (cached) return cached;
 
       if (event.request.mode === 'navigate') {
