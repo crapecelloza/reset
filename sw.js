@@ -1,5 +1,5 @@
 
-const CACHE = 'reset-v2';
+const CACHE = 'reset-v2.1';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -8,8 +8,11 @@ self.addEventListener('install', event => {
         './',
         './index.html',
         './icon.png',
-        './body.js'
-      ])
+        './body.js',
+        './anatomy.png'
+      ].map(url => new Request(url, {
+        cache: 'reload'
+      })))
     ).then(() => self.skipWaiting())
   );
 });
@@ -28,25 +31,38 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith(self.registration.scope)) return;
+  if (!event.request.url.startsWith(
+    self.registration.scope
+  )) return;
 
-  event.respondWith(
-    fetch(event.request).then(async response => {
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+
+    try {
+      const response = await fetch(event.request);
+
       if (response.ok) {
-        const cache = await caches.open(CACHE);
-        await cache.put(event.request, response.clone());
+        try {
+          await cache.put(
+            event.request,
+            response.clone()
+          );
+        } catch (error) {
+          console.warn(error);
+        }
       }
+
       return response;
-    }).catch(async () => {
-      const cached = await caches.match(event.request);
+    } catch {
+      const cached = await cache.match(event.request);
       if (cached) return cached;
 
       if (event.request.mode === 'navigate') {
-        return await caches.match('./index.html')
+        return await cache.match('./index.html')
           || Response.error();
       }
 
       return Response.error();
-    })
-  );
+    }
+  })());
 });
