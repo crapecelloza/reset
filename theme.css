@@ -184,3 +184,136 @@ body.obsidian {
     transition: none !important;
   }
 }
+
+/*
+ * RESET 3.4 — Adaptive Theme
+ * Obsidian Software Works
+ */
+
+html.rpg-theme-preload,
+html:has(body.rpg-custom-theme) {
+  --osw-bg:var(--bg);
+  --osw-surface:var(--card);
+  --osw-accent:var(--green);
+  --osw-accent-light:var(--green);
+  --osw-border:var(--line);
+
+  --osw-glass:linear-gradient(
+    145deg,var(--card),var(--bg)
+  );
+
+  --osw-gradient:linear-gradient(
+    135deg,var(--green),var(--card)
+  );
+
+  --osw-glow:
+    0 0 24px var(--theme-glow);
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      var(--theme-glow),
+      transparent 50%
+    ),
+    var(--bg) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .card {
+  background:var(--osw-glass) !important;
+  border-color:var(--line) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) button:not(.danger) {
+  background:var(--card);
+  border-color:var(--line);
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .primary {
+  background:var(--green) !important;
+  color:#09070e !important;
+  box-shadow:var(--osw-glow) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .osw-dot {
+  color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .osw-habit {
+  background:var(--osw-glass) !important;
+  border-color:var(--line) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .osw-habit.chosen {
+  border-color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .osw-mini-inner {
+  background:var(--bg) !important;
+  color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .fill {
+  background:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .ring {
+  box-shadow:var(--osw-glow) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) .day.good {
+  background:var(--theme-glow) !important;
+  color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) input,
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) select,
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) textarea {
+  background:var(--bg) !important;
+  border-color:var(--line) !important;
+  accent-color:var(--green);
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) nav {
+  background:var(--card) !important;
+  border-color:var(--line) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) nav button.active {
+  color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme)
+.osw-catalog-item.selected {
+  background:var(--theme-glow) !important;
+  border-color:var(--green) !important;
+}
+
+:is(html.rpg-theme-preload body,
+body.rpg-custom-theme) #toast {
+  background:var(--card) !important;
+  border-color:var(--line) !important;
+}
+
+body.rpg-custom-theme .osw-rpg-modal {
+  --rpg-accent:var(--green);
+}
+
