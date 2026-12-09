@@ -433,10 +433,8 @@ function updateTimers() {
       '[data-timer-ring]'
     ).forEach(el => {
       if (el.dataset.timerRing === h.id) {
-        el.style.background =
-          'conic-gradient(#a855f7 ' +
-          p + '%,#352641 ' + p + '%)';
-
+        
+el.style.background = 'conic-gradient(var(--green) ' + p + '%,var(--line) ' + p + '%)';
         el.firstChild.textContent =
           Math.floor(p) + '%';
       }
