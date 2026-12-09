@@ -217,6 +217,13 @@ style.textContent += `
   margin-top:12px !important;
 }
 `;
+  style.textContent += `
+body.obsidian.rpg-custom-theme
+nav.osw-premium-nav {
+  background:var(--card) !important;
+  border-color:var(--line) !important;
+}
+`;
 document.head.append(style);
 
 nav.classList.add('osw-premium-nav');
