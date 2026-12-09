@@ -430,20 +430,19 @@ go = function(id) {
 function polishRing() {
   const h = current();
 
-  if(!h) return;
+  if (!h) return;
 
-  const days = elapsed(h)/DAY;
+  const days = elapsed(h) / DAY;
 
   const goal =
-    goals.find(g=>g>days)
-    || Math.floor(days)+365;
+    goals.find(g => g > days)
+    || Math.floor(days) + 365;
 
-  const p = Math.min(100,days/goal*100);
+  const p = Math.min(100, days / goal * 100);
 
-  
-  'conic-gradient(var(--green) ' +$
-  p + '%,var(--line) ' + p + '%)';
-  ('ring').style.background =
+  $('ring').style.background =
+    'conic-gradient(var(--green) ' +
+    p + '%,var(--line) ' + p + '%)';
 }
 
 setInterval(polishRing,1000);
