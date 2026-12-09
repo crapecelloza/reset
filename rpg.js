@@ -1217,11 +1217,8 @@ function previewItem(item) {
     closeModal
   ));
 }
-
 function showLevelUp(level) {
-  const panel = createModal(
-    'Новый уровень'
-  );
+  const panel = createModal('Новый уровень');
 
   const box = el(
     'div',undefined,'rpg-levelup'
@@ -1236,18 +1233,15 @@ function showLevelUp(level) {
     el('p','Твой игровой уровень повышен.')
   );
 
-  
-  
-  const panel = createModal('Новый уровень');function
-
-  const box = el( 
-    
+  const continueButton = button(
+    'Продолжить',
+    closeModal,
+    true
   );
-  box.append('div
 
-',undefined,'rpg-levelup'showLevelUp(level) {
+  continueButton.disabled = false;
+  panel.append(box,continueButton);
 }
-
 /* PERSONALIZATION */
 
 function renderPersonalization() {
