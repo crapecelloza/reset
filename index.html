@@ -8,6 +8,51 @@
 <meta name="theme-color" content="#090c0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>RESET — Верни контроль</title>
+  <script>
+(function () {
+  try {
+    const theme = JSON.parse(
+      localStorage.getItem(
+        'reset_rpg_theme_cache_v1'
+      ) || 'null'
+    );
+
+    const valid = v =>
+      typeof v === 'string' &&
+      /^#[0-9a-f]{6}$/i.test(v);
+
+    if (
+      !theme ||
+      !valid(theme.accent) ||
+      !valid(theme.background) ||
+      !valid(theme.glow)
+    ) return;
+
+    const root = document.documentElement;
+
+    const style = document.createElement('style');
+
+    style.textContent = `
+      html.rpg-theme-preload body {
+        background:${theme.background} !important;
+      }
+
+      html.rpg-theme-preload {
+        background:${theme.background};
+        --bg:${theme.background};
+        --green:${theme.accent};
+        --card:${theme.background};
+        --line:${theme.accent}40;
+        --theme-glow:${theme.glow}30;
+      }
+    `;
+
+    document.head.append(style);
+    root.classList.add('rpg-theme-preload');
+
+  } catch {}
+})();
+</script>
 <link rel="stylesheet" href="./theme.css">
   <link rel="stylesheet" href="./rpg.css">
 <style>
