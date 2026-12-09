@@ -151,20 +151,24 @@ if (result.error || result.data !== true) {
     confirmation.value = '';
 
     try {
-      localStorage.removeItem(
-        'reset_cloud_account_' + userId
-      );
+  await client.auth.signOut({
+    scope: 'local'
+  });
+} catch (_) {}
 
-      localStorage.removeItem(
-        'reset_rpg_theme_cache_v1'
-      );
-    } catch (_) {}
+try {
+  localStorage.removeItem(
+    'reset_cloud_account_' + userId
+  );
 
-    try {
-      await client.auth.signOut({
-        scope: 'local'
-      });
-    } catch (_) {}
+  localStorage.removeItem(
+    'reset_cloud_account_' + userId + '_backup'
+  );
+
+  localStorage.removeItem(
+    'reset_rpg_theme_cache_v1'
+  );
+} catch (_) {}
 
     alert(
       'Аккаунт удалён с сервера.'
