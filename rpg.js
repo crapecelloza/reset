@@ -1236,10 +1236,9 @@ function showLevelUp(level) {
     el('p','Твой игровой уровень повышен.')
   );
 
-  panel.append(
-    box,
-    button('Продолжить',closeModal,true)
-  );
+  
+  'Продолжить',const
+  closeModal, continueButton = button(
 }
 
 /* PERSONALIZATION */
