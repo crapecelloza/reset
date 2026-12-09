@@ -5,7 +5,7 @@
  * © 2026 Obsidian Software Works
  */
 
-const CACHE = 'reset-v3.4.1';
+const CACHE = 'reset-v3.4.2';
 
 const ASSETS = [
   './',
