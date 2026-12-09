@@ -208,6 +208,15 @@ style.textContent += `
   pointer-events:none;
 }
 `;
+  style.textContent += `
+.osw-rpg-modal button + button {
+  margin-top:12px !important;
+}
+
+#rpg button.rpg-button-full + button.rpg-button-full {
+  margin-top:12px !important;
+}
+`;
 document.head.append(style);
 
 nav.classList.add('osw-premium-nav');
