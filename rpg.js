@@ -1237,8 +1237,15 @@ function showLevelUp(level) {
   );
 
   
-  'Продолжить',const
-  closeModal, continueButton = button(
+  
+  const panel = createModal('Новый уровень');function
+
+  const box = el( 
+    
+  );
+  box.append('div
+
+',undefined,'rpg-levelup'showLevelUp(level) {
 }
 
 /* PERSONALIZATION */
