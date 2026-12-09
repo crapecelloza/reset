@@ -136,29 +136,17 @@ submit.onclick = async () => {
     }
 
     const userId = session.user.id;
+const result = await client.rpc(
+  'reset_request_deletion',
+  {
+    p_password: password.value,
+    p_confirmation: confirmation.value
+  }
+);
 
-    const result =
-      await client.functions.invoke(
-        'delete-account',
-        {
-          headers: {
-            Authorization:
-              'Bearer ' + session.access_token
-          },
-          body: {
-            confirmation: confirmation.value,
-            password: password.value
-          }
-        }
-      );
-
-    if (
-      result.error ||
-      result.data?.success !== true
-    ) {
-      throw new Error('DELETE_FAILED');
-    }
-
+if (result.error || result.data !== true) {
+  throw new Error('DELETE_FAILED');
+}
     password.value = '';
     confirmation.value = '';
 
