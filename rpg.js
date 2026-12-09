@@ -369,6 +369,9 @@ async function action(name,args,message) {
     game.dashboard = data[0];
     game.store = data[1];
     game.achievements = data[2];
+    if (name === 'reset_rpg_equip_item') {
+  window.RESET_RPG_THEME?.refresh();
+    }
 
     if (
       oldLevel &&
