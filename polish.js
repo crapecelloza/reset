@@ -384,7 +384,7 @@ const version = document.querySelector(
 
 if(version) {
   version.textContent =
-    'VERSION 3.4 / OBSIDIAN GLASS';
+    'VERSION 4.0 BETA / OBSIDIAN GLASS';
 }
 
 const footer = document.querySelector(
@@ -393,7 +393,7 @@ const footer = document.querySelector(
 
 if(footer) {
   footer.innerHTML =
-    'RESET 3.4<br>' +
+    'RESET 4.0 Beta<br>' +
     'Developed by Obsidian Software Works<br>' +
     '© 2026 Obsidian Software Works';
 }
