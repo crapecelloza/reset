@@ -189,7 +189,25 @@ body.obsidian main {
   }
 }
 `;
+style.textContent += `
+#toast {
+  bottom:calc(
+    125px + env(safe-area-inset-bottom)
+  ) !important;
 
+  z-index:999 !important;
+  border-radius:18px;
+  padding:15px 18px;
+  background:#281b38;
+  color:#f5efff;
+  border:1px solid #c084fc60;
+  box-shadow:0 8px 30px #0008;
+  text-align:center;
+  font-size:14px;
+  font-weight:650;
+  pointer-events:none;
+}
+`;
 document.head.append(style);
 
 nav.classList.add('osw-premium-nav');
