@@ -111,9 +111,9 @@ async function init() {
     <div id="cloudGuest">
 
       <p class="muted">
-        Создай аккаунт для будущей
-        облачной синхронизации.
-        Регистрация необязательна.
+        Облачная синхронизация временно
+        доступна только разработчику. 
+        Используй RESET без регистрации.
       </p>
 
       <label>Электронная почта</label>
@@ -137,7 +137,7 @@ async function init() {
           Войти
         </button>
 
-        <button class="full"
+        <button class="full" style="display:none!important"
           id="cloudRegister">
           Создать аккаунт
         </button>
