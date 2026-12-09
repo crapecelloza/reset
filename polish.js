@@ -1,5 +1,5 @@
 /*
- * RESET 3.3 — Visual Polish
+ * RESET 3.4 — Visual Polish
  * Obsidian Software Works
  * © 2026 Obsidian Software Works
  */
@@ -384,7 +384,7 @@ const version = document.querySelector(
 
 if(version) {
   version.textContent =
-    'VERSION 3.3 / OBSIDIAN GLASS';
+    'VERSION 3.4 / OBSIDIAN GLASS';
 }
 
 const footer = document.querySelector(
@@ -393,7 +393,7 @@ const footer = document.querySelector(
 
 if(footer) {
   footer.innerHTML =
-    'RESET 3.3<br>' +
+    'RESET 3.4<br>' +
     'Developed by Obsidian Software Works<br>' +
     '© 2026 Obsidian Software Works';
 }
@@ -440,9 +440,10 @@ function polishRing() {
 
   const p = Math.min(100,days/goal*100);
 
-  $('ring').style.background =
-    'conic-gradient(#c084fc ' +
-    p + '%,#30213f ' + p + '%)';
+  
+  'conic-gradient(var(--green) ' +$
+  p + '%,var(--line) ' + p + '%)';
+  ('ring').style.background =
 }
 
 setInterval(polishRing,1000);
@@ -451,7 +452,7 @@ render();
 polishRing();
 
 console.log(
-  'RESET 3.3 — Visual Polish'
+  'RESET 3.4 — Visual Polish'
 );
 
 })();
