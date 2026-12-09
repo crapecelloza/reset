@@ -770,6 +770,29 @@ if ('serviceWorker' in navigator) {
 <script src="./rpg-theme.js?v=343"></script>
 <script src="./premium.js?v=343"></script>
 <script src="./delete-account.js?v=361"></script>
-  
+<script>
+(function () {
+  const settings = document.getElementById('settings');
+  if (!settings) return;
+
+  const legal = document.createElement('div');
+  legal.className = 'card';
+
+  legal.innerHTML = `
+    <h3>Правовая информация</h3>
+    <button class="full"
+      onclick="location.href='./legal.html#privacy'">
+      Политика конфиденциальности
+    </button>
+    <button class="full"
+      style="margin-top:10px"
+      onclick="location.href='./legal.html#terms'">
+      Пользовательское соглашение
+    </button>
+  `;
+
+  settings.append(legal);
+})();
+</script>  
 </body>
 </html>
