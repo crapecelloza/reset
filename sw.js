@@ -5,7 +5,7 @@
  * © 2026 Obsidian Software Works
  */
 
-const CACHE = 'reset-v3.4.0';
+const CACHE = 'reset-v3.4.1';
 
 const ASSETS = [
   './',
@@ -30,7 +30,8 @@ const ASSETS = [
   './rpg-items.js',
   './rpg.js',
   './rpg-admin.js',
-  './rpg-theme.js'
+  './premium.js'
+  './rpg-theme.js',
 ];
 
 self.addEventListener('install', event => {
