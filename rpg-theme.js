@@ -423,7 +423,7 @@ if (client && art) {
 
   setInterval(() => {
     if (!document.hidden) refreshTheme();
-  },3000);
+  },60000);
 
   window.addEventListener(
     'online',refreshTheme
